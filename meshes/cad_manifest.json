@@ -1,0 +1,16 @@
+{
+  "engine": "standalone_trimesh",
+  "meshes_dir": "/Users/mac/Desktop/Robotics and Probe Research/vogel-mars-wheel-leg-cad/meshes",
+  "triangle_counts": {
+    "leg_wishbone_arm": 1180,
+    "leg_hip_gimbal": 8468,
+    "leg_acme_screw": 8308,
+    "leg_guide_carriage": 516,
+    "leg_wheel_fork": 1028,
+    "leg_grouser_wheel": 1784,
+    "gyro_stim300_housing": 5652,
+    "gyro_stim300_core": 2992,
+    "stabilizer_controller_box": 10756
+  },
+  "total_triangles": 40684
+}

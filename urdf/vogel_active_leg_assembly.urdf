@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<robot name="vogel_active_wheel_leg_module">
+  <!-- Articulated 2-DOF Active Wheel-Leg + STIM300 Gyro + Stabilizer Controller -->
+  <link name="chassis_mount">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_wishbone_arm.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+
+  <link name="stabilizer_controller">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/stabilizer_controller_box.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="chassis_to_stabilizer" type="fixed">
+    <parent link="chassis_mount"/>
+    <child link="stabilizer_controller"/>
+    <origin xyz="-0.15 -0.18 0.08" rpy="0 0 0"/>
+  </joint>
+
+  <link name="stim300_gyro_module">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/gyro_stim300_housing.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="chassis_to_gyro" type="fixed">
+    <parent link="chassis_mount"/>
+    <child link="stim300_gyro_module"/>
+    <origin xyz="0.02 -0.18 0.09" rpy="0 0 0"/>
+  </joint>
+
+  <link name="hip_gimbal">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_hip_gimbal.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="hip_pitch" type="revolute">
+    <parent link="chassis_mount"/>
+    <child link="hip_gimbal"/>
+    <origin xyz="0 0.18 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.436" upper="0.436" effort="120" velocity="1.5"/>
+  </joint>
+
+  <link name="telescoping_leg">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_acme_screw.stl" scale="1 1 1"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_guide_carriage.stl" scale="1 1 1"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_wheel_fork.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="leg_extension" type="prismatic">
+    <parent link="hip_gimbal"/>
+    <child link="telescoping_leg"/>
+    <origin xyz="0 0 -0.03" rpy="0 0 0"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="-0.18" upper="0.18" effort="450" velocity="0.025"/>
+  </joint>
+
+  <link name="chevron_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_grouser_wheel.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="wheel_drive" type="continuous">
+    <parent link="telescoping_leg"/>
+    <child link="chevron_wheel"/>
+    <origin xyz="0 0 -0.265" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="25" velocity="10.0"/>
+  </joint>
+</robot>
