@@ -2,15 +2,126 @@
   "engine": "standalone_trimesh",
   "meshes_dir": "/Users/mac/Desktop/Robotics and Probe Research/vogel-mars-wheel-leg-cad/meshes",
   "triangle_counts": {
-    "leg_wishbone_arm": 1180,
-    "leg_hip_gimbal": 8468,
-    "leg_acme_screw": 8308,
-    "leg_guide_carriage": 516,
-    "leg_wheel_fork": 1028,
-    "leg_grouser_wheel": 1784,
-    "gyro_stim300_housing": 5652,
-    "gyro_stim300_core": 2992,
-    "stabilizer_controller_box": 10756
+    "leg_wishbone_arm": 4980,
+    "leg_hip_gimbal": 23432,
+    "leg_acme_screw": 15292,
+    "leg_guide_carriage": 9372,
+    "leg_wheel_fork": 4428,
+    "leg_grouser_wheel": 4304,
+    "leg_cable_harness": 3984,
+    "gyro_stim300_housing": 8632,
+    "gyro_stim300_core": 5740,
+    "stabilizer_controller_box": 17212,
+    "stabilizer_internal_pcba": 8320
   },
-  "total_triangles": 40684
+  "material_subparts": {
+    "leg_wishbone_arm": {
+      "anodized": "subparts/leg_wishbone_arm__anodized.stl",
+      "titanium": "subparts/leg_wishbone_arm__titanium.stl",
+      "chrome": "subparts/leg_wishbone_arm__chrome.stl",
+      "bolt_dark": "subparts/leg_wishbone_arm__bolt_dark.stl",
+      "pcb_emerald": "subparts/leg_wishbone_arm__pcb_emerald.stl",
+      "silicon_ic": "subparts/leg_wishbone_arm__silicon_ic.stl",
+      "ceramic_white": "subparts/leg_wishbone_arm__ceramic_white.stl",
+      "gold_kapton": "subparts/leg_wishbone_arm__gold_kapton.stl",
+      "bronze": "subparts/leg_wishbone_arm__bronze.stl"
+    },
+    "leg_hip_gimbal": {
+      "anodized": "subparts/leg_hip_gimbal__anodized.stl",
+      "bronze": "subparts/leg_hip_gimbal__bronze.stl",
+      "chrome": "subparts/leg_hip_gimbal__chrome.stl",
+      "gold_kapton": "subparts/leg_hip_gimbal__gold_kapton.stl",
+      "bolt_dark": "subparts/leg_hip_gimbal__bolt_dark.stl",
+      "copper": "subparts/leg_hip_gimbal__copper.stl",
+      "titanium": "subparts/leg_hip_gimbal__titanium.stl",
+      "pcb_emerald": "subparts/leg_hip_gimbal__pcb_emerald.stl",
+      "silicon_ic": "subparts/leg_hip_gimbal__silicon_ic.stl"
+    },
+    "leg_acme_screw": {
+      "chrome": "subparts/leg_acme_screw__chrome.stl",
+      "anodized": "subparts/leg_acme_screw__anodized.stl",
+      "bronze": "subparts/leg_acme_screw__bronze.stl",
+      "bolt_dark": "subparts/leg_acme_screw__bolt_dark.stl",
+      "copper": "subparts/leg_acme_screw__copper.stl",
+      "silicon_ic": "subparts/leg_acme_screw__silicon_ic.stl"
+    },
+    "leg_guide_carriage": {
+      "chrome": "subparts/leg_guide_carriage__chrome.stl",
+      "bronze": "subparts/leg_guide_carriage__bronze.stl",
+      "anodized": "subparts/leg_guide_carriage__anodized.stl",
+      "silicon_ic": "subparts/leg_guide_carriage__silicon_ic.stl",
+      "titanium": "subparts/leg_guide_carriage__titanium.stl",
+      "bolt_dark": "subparts/leg_guide_carriage__bolt_dark.stl",
+      "pcb_emerald": "subparts/leg_guide_carriage__pcb_emerald.stl",
+      "ceramic_white": "subparts/leg_guide_carriage__ceramic_white.stl"
+    },
+    "leg_wheel_fork": {
+      "anodized": "subparts/leg_wheel_fork__anodized.stl",
+      "chrome": "subparts/leg_wheel_fork__chrome.stl",
+      "bolt_dark": "subparts/leg_wheel_fork__bolt_dark.stl",
+      "titanium": "subparts/leg_wheel_fork__titanium.stl",
+      "bronze": "subparts/leg_wheel_fork__bronze.stl",
+      "copper": "subparts/leg_wheel_fork__copper.stl",
+      "gold_kapton": "subparts/leg_wheel_fork__gold_kapton.stl"
+    },
+    "leg_grouser_wheel": {
+      "silicon_ic": "subparts/leg_grouser_wheel__silicon_ic.stl",
+      "titanium": "subparts/leg_grouser_wheel__titanium.stl",
+      "bolt_dark": "subparts/leg_grouser_wheel__bolt_dark.stl",
+      "anodized": "subparts/leg_grouser_wheel__anodized.stl",
+      "bronze": "subparts/leg_grouser_wheel__bronze.stl",
+      "copper": "subparts/leg_grouser_wheel__copper.stl",
+      "chrome": "subparts/leg_grouser_wheel__chrome.stl"
+    },
+    "leg_cable_harness": {
+      "silicon_ic": "subparts/leg_cable_harness__silicon_ic.stl",
+      "gold_kapton": "subparts/leg_cable_harness__gold_kapton.stl",
+      "titanium": "subparts/leg_cable_harness__titanium.stl",
+      "copper": "subparts/leg_cable_harness__copper.stl",
+      "anodized": "subparts/leg_cable_harness__anodized.stl"
+    },
+    "gyro_stim300_housing": {
+      "anodized": "subparts/gyro_stim300_housing__anodized.stl",
+      "silicon_ic": "subparts/gyro_stim300_housing__silicon_ic.stl",
+      "titanium": "subparts/gyro_stim300_housing__titanium.stl",
+      "chrome": "subparts/gyro_stim300_housing__chrome.stl",
+      "bolt_dark": "subparts/gyro_stim300_housing__bolt_dark.stl",
+      "bronze": "subparts/gyro_stim300_housing__bronze.stl",
+      "gold_kapton": "subparts/gyro_stim300_housing__gold_kapton.stl",
+      "copper": "subparts/gyro_stim300_housing__copper.stl"
+    },
+    "gyro_stim300_core": {
+      "pcb_emerald": "subparts/gyro_stim300_core__pcb_emerald.stl",
+      "gold_kapton": "subparts/gyro_stim300_core__gold_kapton.stl",
+      "silicon_ic": "subparts/gyro_stim300_core__silicon_ic.stl",
+      "ceramic_white": "subparts/gyro_stim300_core__ceramic_white.stl",
+      "copper": "subparts/gyro_stim300_core__copper.stl",
+      "bronze": "subparts/gyro_stim300_core__bronze.stl",
+      "anodized": "subparts/gyro_stim300_core__anodized.stl",
+      "titanium": "subparts/gyro_stim300_core__titanium.stl",
+      "chrome": "subparts/gyro_stim300_core__chrome.stl",
+      "bolt_dark": "subparts/gyro_stim300_core__bolt_dark.stl"
+    },
+    "stabilizer_controller_box": {
+      "anodized": "subparts/stabilizer_controller_box__anodized.stl",
+      "silicon_ic": "subparts/stabilizer_controller_box__silicon_ic.stl",
+      "titanium": "subparts/stabilizer_controller_box__titanium.stl",
+      "chrome": "subparts/stabilizer_controller_box__chrome.stl",
+      "bolt_dark": "subparts/stabilizer_controller_box__bolt_dark.stl",
+      "pcb_emerald": "subparts/stabilizer_controller_box__pcb_emerald.stl",
+      "copper": "subparts/stabilizer_controller_box__copper.stl",
+      "gold_kapton": "subparts/stabilizer_controller_box__gold_kapton.stl"
+    },
+    "stabilizer_internal_pcba": {
+      "pcb_emerald": "subparts/stabilizer_internal_pcba__pcb_emerald.stl",
+      "bronze": "subparts/stabilizer_internal_pcba__bronze.stl",
+      "silicon_ic": "subparts/stabilizer_internal_pcba__silicon_ic.stl",
+      "ceramic_white": "subparts/stabilizer_internal_pcba__ceramic_white.stl",
+      "chrome": "subparts/stabilizer_internal_pcba__chrome.stl",
+      "copper": "subparts/stabilizer_internal_pcba__copper.stl",
+      "anodized": "subparts/stabilizer_internal_pcba__anodized.stl",
+      "gold_kapton": "subparts/stabilizer_internal_pcba__gold_kapton.stl"
+    }
+  },
+  "total_triangles": 105696
 }

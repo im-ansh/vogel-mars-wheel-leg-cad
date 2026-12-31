@@ -1,21 +1,70 @@
-"""Render high-res MuJoCo studio previews of the Leg, Gyroscope, and Stabilizer CAD assemblies."""
+"""Render multi-material MuJoCo studio CAD plates for Leg, Cutaway, Gyro, and Stabilizer."""
 
 from __future__ import annotations
 
+import json
+import sys
 from pathlib import Path
+from typing import Dict, List, Tuple
+
 import mujoco
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from blender_scripts.cad_core import MATERIAL_PALETTE
+
 MESH_DIR = REPO_ROOT / "meshes"
 OUT_DIR = REPO_ROOT / "preview_renders"
+
+
+def _mujoco_materials_xml() -> str:
+    lines = []
+    for name, (rgba, metallic, roughness) in MATERIAL_PALETTE.items():
+        r, g, b, _ = [c / 255.0 for c in rgba]
+        spec = max(0.08, 0.85 * metallic)
+        shine = max(0.15, 1.0 - roughness)
+        refl = 0.06 if metallic > 0.7 else 0.01
+        lines.append(
+            f'    <material name="mat_{name}" rgba="{r:.3f} {g:.3f} {b:.3f} 1" '
+            f'specular="{spec:.2f}" shininess="{shine:.2f}" reflectance="{refl:.2f}"/>'
+        )
+    return "\n".join(lines)
+
+
+def _mesh_assets_and_geoms(
+    manifest: dict,
+    placements: List[Tuple[str, Tuple[float, float, float], Tuple[float, float, float]]],
+) -> Tuple[str, str]:
+    subparts = manifest["material_subparts"]
+    assets: List[str] = []
+    geoms: List[str] = []
+    seen_meshes = set()
+
+    for idx, (stem, pos, euler) in enumerate(placements):
+        sp_dict: Dict[str, str] = subparts[stem]
+        px, py, pz = pos
+        rx, ry, rz = euler
+        for mat_tag, rel_path in sp_dict.items():
+            mesh_id = f"{stem}__{mat_tag}"
+            if mesh_id not in seen_meshes:
+                seen_meshes.add(mesh_id)
+                assets.append(f'    <mesh name="{mesh_id}" file="{(MESH_DIR / rel_path).as_posix()}"/>')
+            geoms.append(
+                f'    <geom name="g_{idx}_{mesh_id}" type="mesh" mesh="{mesh_id}" '
+                f'material="mat_{mat_tag}" pos="{px:.4f} {py:.4f} {pz:.4f}" '
+                f'euler="{rx:.1f} {ry:.1f} {rz:.1f}"/>'
+            )
+    return "\n".join(assets), "\n".join(geoms)
 
 
 def _render_scene(xml: str, out_png: Path, lookat, dist: float, azim: float, elev: float) -> None:
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
-    r = mujoco.Renderer(m, height=720, width=960)
+    r = mujoco.Renderer(m, height=960, width=1280)
     cam = mujoco.MjvCamera()
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
     cam.lookat[:] = lookat
@@ -30,57 +79,70 @@ def _render_scene(xml: str, out_png: Path, lookat, dist: float, azim: float, ele
     print("Saved CAD preview:", out_png)
 
 
+def _wrap_studio_xml(assets_xml: str, geoms_xml: str) -> str:
+    return f"""<mujoco>
+  <visual>
+    <global offwidth="1280" offheight="960"/>
+    <quality shadowsize="4096"/>
+    <headlight active="1" ambient="0.34 0.35 0.38" diffuse="0.55 0.56 0.60" specular="0.35 0.35 0.35"/>
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.16 0.18 0.22" rgb2="0.08 0.09 0.11" width="256" height="256"/>
+{_mujoco_materials_xml()}
+{assets_xml}
+  </asset>
+  <worldbody>
+    <light pos="1.2 -1.4 1.8" dir="-0.45 0.55 -0.70" directional="true" diffuse="0.92 0.90 0.88" specular="0.5 0.5 0.5"/>
+    <light pos="-1.4 1.2 0.8" dir="0.60 -0.50 -0.45" directional="true" diffuse="0.40 0.45 0.52" castshadow="false"/>
+{geoms_xml}
+  </worldbody>
+</mujoco>"""
+
+
 def main() -> None:
-    leg_xml = f"""<mujoco>
-  <visual><global offwidth="960" offheight="720"/><headlight active="1" ambient="0.38 0.38 0.40" diffuse="0.7 0.7 0.75"/></visual>
-  <asset>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.18 0.20 0.24" rgb2="0.10 0.11 0.13" width="256" height="256"/>
-    <mesh name="m_arm" file="{(MESH_DIR / 'leg_wishbone_arm.stl').as_posix()}"/>
-    <mesh name="m_hip" file="{(MESH_DIR / 'leg_hip_gimbal.stl').as_posix()}"/>
-    <mesh name="m_screw" file="{(MESH_DIR / 'leg_acme_screw.stl').as_posix()}"/>
-    <mesh name="m_carr" file="{(MESH_DIR / 'leg_guide_carriage.stl').as_posix()}"/>
-    <mesh name="m_fork" file="{(MESH_DIR / 'leg_wheel_fork.stl').as_posix()}"/>
-    <mesh name="m_wheel" file="{(MESH_DIR / 'leg_grouser_wheel.stl').as_posix()}"/>
-  </asset>
-  <worldbody>
-    <light pos="1.5 -1.5 2.0" dir="-0.5 0.5 -0.7" directional="true" diffuse="0.9 0.9 0.95"/>
-    <geom type="mesh" mesh="m_arm" pos="0 -0.18 0.42" rgba="0.62 0.65 0.69 1"/>
-    <geom type="mesh" mesh="m_hip" pos="0 0 0.42" rgba="0.24 0.28 0.34 1"/>
-    <geom type="mesh" mesh="m_screw" pos="0 0 0.39" rgba="0.86 0.88 0.92 1"/>
-    <geom type="mesh" mesh="m_carr" pos="0 0 0.39" rgba="0.56 0.59 0.64 1"/>
-    <geom type="mesh" mesh="m_fork" pos="0 0 0.39" rgba="0.34 0.38 0.44 1"/>
-    <geom type="mesh" mesh="m_wheel" pos="0 0 0.125" rgba="0.18 0.20 0.24 1"/>
-  </worldbody>
-</mujoco>"""
-    _render_scene(leg_xml, OUT_DIR / "cad_active_wheel_leg.png", [0.0, -0.04, 0.28], 0.72, 132.0, -16.0)
+    manifest = json.loads((MESH_DIR / "cad_manifest.json").read_text(encoding="utf-8"))
 
-    gyro_xml = f"""<mujoco>
-  <visual><global offwidth="960" offheight="720"/><headlight active="1" ambient="0.40 0.40 0.42" diffuse="0.7 0.7 0.75"/></visual>
-  <asset>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.18 0.20 0.24" rgb2="0.10 0.11 0.13" width="256" height="256"/>
-    <mesh name="m_box" file="{(MESH_DIR / 'gyro_stim300_housing.stl').as_posix()}"/>
-    <mesh name="m_core" file="{(MESH_DIR / 'gyro_stim300_core.stl').as_posix()}"/>
-  </asset>
-  <worldbody>
-    <light pos="1.0 -1.0 1.5" dir="-0.5 0.5 -0.7" directional="true" diffuse="0.9 0.9 0.95"/>
-    <geom type="mesh" mesh="m_box" pos="-0.065 0 0" rgba="0.22 0.26 0.32 1"/>
-    <geom type="mesh" mesh="m_core" pos="0.065 0 0.005" rgba="0.86 0.68 0.24 1"/>
-  </worldbody>
-</mujoco>"""
-    _render_scene(gyro_xml, OUT_DIR / "cad_gyro_module.png", [0.0, 0.0, 0.02], 0.26, 135.0, -24.0)
+    # 1. Full assembled 7-part Active Wheel-Leg (Multi-Material)
+    leg_placements = [
+        ("leg_wishbone_arm", (0.0, -0.18, 0.42), (0, 0, 0)),
+        ("leg_hip_gimbal", (0.0, 0.0, 0.42), (0, 0, 0)),
+        ("leg_acme_screw", (0.0, 0.0, 0.39), (0, 0, 0)),
+        ("leg_guide_carriage", (0.0, 0.0, 0.39), (0, 0, 0)),
+        ("leg_wheel_fork", (0.0, 0.0, 0.39), (0, 0, 0)),
+        ("leg_grouser_wheel", (0.0, 0.0, 0.125), (0, 0, 0)),
+        ("leg_cable_harness", (0.0, 0.0, 0.42), (0, 0, 0)),
+    ]
+    ax, gx = _mesh_assets_and_geoms(manifest, leg_placements)
+    _render_scene(_wrap_studio_xml(ax, gx), OUT_DIR / "cad_active_wheel_leg.png", [0.0, -0.04, 0.305], 0.88, 134.0, -15.0)
 
-    stab_xml = f"""<mujoco>
-  <visual><global offwidth="960" offheight="720"/><headlight active="1" ambient="0.40 0.40 0.42" diffuse="0.7 0.7 0.75"/></visual>
-  <asset>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.18 0.20 0.24" rgb2="0.10 0.11 0.13" width="256" height="256"/>
-    <mesh name="m_stab" file="{(MESH_DIR / 'stabilizer_controller_box.stl').as_posix()}"/>
-  </asset>
-  <worldbody>
-    <light pos="1.0 -1.0 1.5" dir="-0.5 0.5 -0.7" directional="true" diffuse="0.9 0.9 0.95"/>
-    <geom type="mesh" mesh="m_stab" pos="0 0 0" rgba="0.24 0.28 0.33 1"/>
-  </worldbody>
-</mujoco>"""
-    _render_scene(stab_xml, OUT_DIR / "cad_stabilizer_module.png", [0.0, 0.0, 0.03], 0.36, 138.0, -24.0)
+    # 2. Exploded / Close-up Cutaway highlighting Harmonic, Coils, Planetary Stage & Lead Nut
+    cut_placements = [
+        ("leg_wishbone_arm", (0.0, -0.22, 0.42), (0, 0, 0)),
+        ("leg_hip_gimbal", (0.0, 0.0, 0.42), (0, 0, 0)),
+        ("leg_acme_screw", (0.0, 0.08, 0.36), (0, 0, 0)),
+        ("leg_guide_carriage", (0.0, 0.0, 0.35), (0, 0, 0)),
+        ("leg_wheel_fork", (0.0, 0.0, 0.35), (0, 0, 0)),
+        ("leg_grouser_wheel", (0.0, -0.14, 0.085), (0, 0, 0)),
+        ("leg_cable_harness", (0.0, 0.0, 0.42), (0, 0, 0)),
+    ]
+    ax, gx = _mesh_assets_and_geoms(manifest, cut_placements)
+    _render_scene(_wrap_studio_xml(ax, gx), OUT_DIR / "cad_leg_exploded_cutaway.png", [-0.01, -0.02, 0.30], 0.84, 46.0, -14.0)
+
+    # 3. STIM300 Gyroscope Housing (Micro-D 15-pin + Kapton) + Exposed MEMS PCBA & Gimbal Rotor
+    gyro_placements = [
+        ("gyro_stim300_housing", (-0.070, 0.0, 0.0), (0, 0, 145)),
+        ("gyro_stim300_core", (0.068, 0.0, 0.008), (0, 0, 12)),
+    ]
+    ax, gx = _mesh_assets_and_geoms(manifest, gyro_placements)
+    _render_scene(_wrap_studio_xml(ax, gx), OUT_DIR / "cad_gyro_module.png", [0.0, 0.0, 0.022], 0.28, 138.0, -28.0)
+
+    # 4. Finned LQR/ADRC Stabilizer Controller Box + Exposed Internal Power & MCU PCBA
+    stab_placements = [
+        ("stabilizer_controller_box", (-0.135, 0.0, 0.0), (0, 0, 10)),
+        ("stabilizer_internal_pcba", (0.145, 0.0, 0.012), (0, 0, -10)),
+    ]
+    ax, gx = _mesh_assets_and_geoms(manifest, stab_placements)
+    _render_scene(_wrap_studio_xml(ax, gx), OUT_DIR / "cad_stabilizer_module.png", [0.0, 0.0, 0.028], 0.59, 135.0, -29.0)
 
 
 if __name__ == "__main__":

@@ -1,26 +1,28 @@
 # Vogel Mars Active Wheel-Leg, STIM300 Gyroscope & Stabilizing Module CAD
 
-Procedural Blender (`bpy`/`bmesh`) and standalone Python (`trimesh`) CAD repository for the **75 kg Martian Rover Active Wheel-Leg Suspension and Inertial Stabilization System** (Team Vogel).
+Procedural multi-material Blender (`bpy`/`bmesh` Principled BSDF) and standalone Python (`trimesh`) CAD repository for the **75 kg Martian Rover Active Wheel-Leg Suspension and Inertial Stabilization System** (Team Vogel).
 
 ## Repository Contents
-- `blender_scripts/build_active_wheel_leg.py` — 6-part CNC-machined 2-DOF active wheel-leg assembly:
-  - `leg_wishbone_arm`: Triangulated Ti-6Al-4V wishbones, gusset brace, spherical Heim joints, bolted chassis clevis
-  - `leg_hip_gimbal`: Harmonic-drive hip pitch gearbox, 10-bolt cross-roller turret, finned BLDC motor can, linear barrel
-  - `leg_acme_screw`: Precision helical-threaded Ø16 mm ACME trapezoidal lead screw + flanged phosphor-bronze nut
-  - `leg_guide_carriage`: Twin hardened linear guide rails + LM12UU pillow-block bearings + carriage bridge
-  - `leg_wheel_fork`: Tapered dual-cheek U-fork wheel knuckle + axle bearing bosses
-  - `leg_grouser_wheel`: Ø250 mm titanium Mars wheel with 6 curved spiral spring spokes & 18 chevron grousers
+- `blender_scripts/build_active_wheel_leg.py` — 7-part CNC-machined 2-DOF active wheel-leg + harness assembly:
+  - `leg_wishbone_arm`: CNC-pocketed bulkhead, ISO socket bolts & dowel pins, double-shear clevis + hex jam nuts, triangulated Ti-6Al-4V A-arms, Heim spherical joints, strain-gauge amplifier breakout PCB, and P-clamped flex umbilical cable
+  - `leg_hip_gimbal`: Exposed 14-ball cross-roller angular bearing + gold encoder ring, cutaway harmonic circular spline & bronze flexspline gears, 12 copper BLDC stator coils, rear optical rotary encoder disc + MIL connector, linear encoder strip, dual Hall stroke limit switches, and copper-finned actuator head
+  - `leg_acme_screw`: Precision helical Tr16x4 ACME trapezoidal lead screw, angular-contact thrust bearing, keyed spline collar, SAE-660 phosphor-bronze flanged nut w/ copper Zerk fitting & elastomer travel bumper
+  - `leg_guide_carriage`: Ground Ø16 mm chrome linear shafts, LM12UU pillow blocks w/ dust-wiper seals, CNC H-bridge carriage & optical/Hall readhead sensor PCB
+  - `leg_wheel_fork`: Truss-ribbed dual-cheek U-fork knuckle, exposed in-wheel planetary reduction gearhead (sun + 3 bronze planet gears + internal ring gear + copper stator coils) & torque-sensor strain collar
+  - `leg_grouser_wheel`: Ø250 mm Mars wheel w/ dual 12-bolt beadlock rings, 6 spiral Ti/copper flexure spokes, 18 bevelled chevron grousers w/ 36 titanium rivets & sealed Braycote hub cap
+  - `leg_cable_harness`: Sculpted 3D dynamic flex-service cable loops spanning hip motor -> readhead -> wheel fork w/ Kapton strain boots, titanium P-clamps & pinned MIL-DTL-38999 motor plug
 - `blender_scripts/build_gyro_module.py` — Tactical MEMS IMU / Gyroscope Module (`STIM300` class):
-  - `gyro_stim300_housing`: EMI-shielded billet aluminum enclosure, top heatsink fins, 4 vibration-isolation ears, Micro-D 15-pin aerospace connector
-  - `gyro_stim300_core`: Internal 3-axis gimbaled proof-mass rotor flywheel, orthogonal gimbal rings, ceramic carrier PCB & gold wirebond pads
+  - `gyro_stim300_housing`: EMI-shielded CNC billet tub w/ O-ring groove, 9-fin lid, 4 Sorbothane shock mounts w/ M3 bolts, barometric purge valve, Kapton thin-film survival heater + RTD patch, and 14-pin Micro-D aerospace connector w/ discrete gold contact pins
+  - `gyro_stim300_core`: 6-layer polyimide IMU PCBA w/ QFP DSP package & silver leads, RF shield fence, copper choke, 3-axis ceramic MEMS sensor cube, and 3-axis gimbaled brass proof-mass flywheel w/ jewel pivot screws & optical pickoff bridges
 - `blender_scripts/build_stabilizer_module.py` — Active LQR/ADRC Power & Stabilizing Controller Module:
-  - `stabilizer_controller_box`: 11-fin radiator enclosure, 4x MIL-DTL-38999 circular bayonet leg-harness connectors, SpaceWire/IMU bulkhead port, copper thermal busbar, elastomer corner feet
-- `meshes/` — Exported watertight `.stl` and `.obj` meshes + `cad_manifest.json`
-- `urdf/vogel_active_leg_assembly.urdf` — Full URDF linking all exported CAD meshes
+  - `stabilizer_controller_box`: 13-fin skived 7075-T6 radiator enclosure, 4x pinned MIL-DTL-38999 bayonet leg ports, SpaceWire & STIM300 IMU bulkheads w/ gold pin arrays, OLED diagnostic status bezel, copper thermal busbar & elastomer corner shock mounts
+  - `stabilizer_internal_pcba`: Exposed internal LQR/ADRC flight-computer & 4-channel BLDC MOSFET H-bridge driver board (rad-hard MCU, 8x TO-263 MOSFETs on copper heat spreader, 4x copper toroidal chokes, DC-link bulk capacitors, shunt resistors & shrouded pin headers)
+- `meshes/` — Exported watertight `.stl`/`.obj` meshes + per-material `subparts/` + `cad_manifest.json` (`11` assemblies, `105,696` triangles)
+- `urdf/vogel_active_leg_assembly.urdf` — Full URDF assembly linking all exported CAD hardware
 
 ## Build Instructions
 
-### Inside Blender (Native `bpy` / `bmesh`)
+### Inside Blender (Native `bpy` Principled BSDF Materials)
 ```bash
 blender --background --python blender_scripts/build_all.py
 ```
@@ -28,10 +30,5 @@ blender --background --python blender_scripts/build_all.py
 ### Standalone Python (`trimesh` + `numpy`, no Blender GUI required)
 ```bash
 python -m blender_scripts.build_all
-```
-
-## Push to GitHub
-```bash
-cd vogel-mars-wheel-leg-cad
-gh repo create vogel-mars-wheel-leg-cad --public --source=. --remote=origin --push
+python -m blender_scripts.render_cad_previews
 ```

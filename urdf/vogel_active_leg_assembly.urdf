@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <robot name="vogel_active_wheel_leg_module">
-  <!-- Articulated 2-DOF Active Wheel-Leg + STIM300 Gyro + Stabilizer Controller -->
+  <!-- Articulated 2-DOF Active Wheel-Leg + Cable Harness + STIM300 Gyro + Stabilizer Controller -->
   <link name="chassis_mount">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -20,10 +20,26 @@
     <origin xyz="-0.15 -0.18 0.08" rpy="0 0 0"/>
   </joint>
 
+  <link name="stabilizer_pcba_internal">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/stabilizer_internal_pcba.stl" scale="1 1 1"/></geometry>
+    </visual>
+  </link>
+  <joint name="stabilizer_to_pcba" type="fixed">
+    <parent link="stabilizer_controller"/>
+    <child link="stabilizer_pcba_internal"/>
+    <origin xyz="0 0 0.014" rpy="0 0 0"/>
+  </joint>
+
   <link name="stim300_gyro_module">
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry><mesh filename="../meshes/gyro_stim300_housing.stl" scale="1 1 1"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.008" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/gyro_stim300_core.stl" scale="1 1 1"/></geometry>
     </visual>
   </link>
   <joint name="chassis_to_gyro" type="fixed">
@@ -36,6 +52,10 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry><mesh filename="../meshes/leg_hip_gimbal.stl" scale="1 1 1"/></geometry>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="../meshes/leg_cable_harness.stl" scale="1 1 1"/></geometry>
     </visual>
   </link>
   <joint name="hip_pitch" type="revolute">
